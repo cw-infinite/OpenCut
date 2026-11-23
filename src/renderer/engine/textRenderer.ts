@@ -14,7 +14,8 @@ function layout(ctx: CanvasRenderingContext2D, clip: TextClip, scale: number): {
   const style = clip.style, spacing = style.letterSpacing * scale, max = ctx.canvas.width * style.maxWidthFraction;
   const measure = (text: string) => Array.from(text).reduce((sum, char) => sum + ctx.measureText(char).width + spacing, 0);
   const lines: { char: string; word: number }[][] = []; let wordIndex = 0;
-  for (const paragraph of clip.content.split('\n')) {
+  const content = style.allCaps ? clip.content.toUpperCase() : clip.content;
+  for (const paragraph of content.split('\n')) {
     let line: { char: string; word: number }[] = [];
     for (const word of paragraph.split(/(\s+)/)) {
       if (!word) continue;
