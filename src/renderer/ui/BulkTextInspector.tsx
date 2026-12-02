@@ -45,6 +45,7 @@ export function BulkTextInspector({ clips }: { clips: TextClip[] }): JSX.Element
       const preset = presets[event.target.value];
       if (preset) state.edit(project => { for (const item of clips) applyTextPreset(editable(project, item.id).clip as TextClip, preset); });
     }}><option value="">Choose a style for all</option>{[...new Set(Object.keys(presets))].map(name => <option key={name}>{name}</option>)}</select></label>
+    {check('All caps', style => Boolean(style.allCaps), (style, value) => { style.allCaps = value; })}
     {select('Font family', read(style => style.fontFamily), [...new Set([...fonts, ...clips.map(clip => clip.style.fontFamily)])], (style, value) => { style.fontFamily = value; })}
     <div className="inspector-fields">
       {number('Font size', style => style.fontSize, (style, value) => { style.fontSize = value; }, 6, 500)}
