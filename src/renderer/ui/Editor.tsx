@@ -3,12 +3,12 @@ import { Voiceover } from './Voiceover';
 import { VideoCapture } from './VideoCapture';
 import { CaptionsDialog } from './CaptionsDialog';
 import { useEffect, useRef, useState } from 'react';
-import { Film, Plus, Sun, Moon, Search, ArrowLeft } from 'lucide-react';
+import { Sun, Moon, ArrowLeft } from 'lucide-react';
 import { useEditor } from '../state/editor';
 import { useProjects } from '../state/projects';
 import { durationOf } from '../engine/timeline';
 import { frameTime, toFrame, timecode } from '../engine/time';
-import { fileName, Waveform } from './MediaBrowser';
+import { EditorMediaPanel } from './EditorMediaPanel';
 import { Preview } from './Preview';
 import { Timeline } from './Timeline';
 import { Inspector } from './Inspector';
@@ -40,7 +40,7 @@ export function Editor({ onBack }: { onBack(): void }): JSX.Element {
     const stop = () => { node.removeEventListener('pointermove', move); node.removeEventListener('lostpointercapture', stop); };
     node.addEventListener('pointermove', move); node.addEventListener('lostpointercapture', stop);
   };
-  const [search, setSearch] = useState(''), [light, setLight] = useState(false);
+  const [light, setLight] = useState(false);
   const [range, setRange] = useState({ start: 0, end: 0 });
   const [speechOpen, setSpeechOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -92,7 +92,7 @@ export function Editor({ onBack }: { onBack(): void }): JSX.Element {
     try { await source.setProject(await window.opencut.projects.saveEdit(useEditor.getState().project!)); useEditor.setState({ dirty: false }); onBack(); } catch (error) { useEditor.setState({ error: String(error) }); }
   }}><ArrowLeft size={14}/> Source browser</button><span>{state.dirty ? 'Saving…' : 'All edits saved'}{range.end > range.start ? ` · Range ${timecode(range.start)} – ${timecode(range.end)}` : ''}</span><div className="editor-export-actions"><Voiceover/><VideoCapture/><button className="secondary" onClick={() => setCaptionsOpen(true)}>Captions</button><button className="secondary" onClick={() => state.addText()} draggable onDragStart={event => { event.dataTransfer.setData('application/opencut-text', 'text'); useEditor.setState({ dragItem: { kind: 'text' } }); }} onDragEnd={() => useEditor.setState({ dragItem: null })}>Add text</button><button title="Change theme" aria-label="Change theme" onClick={() => setLight(!light)}>{light ? <Moon size={16}/> : <Sun size={16}/>}</button><button className="primary" onClick={() => setExportOpen(true)}>Export</button></div></div>
     {state.error && <div className="error" role="alert">{state.error}<button onClick={() => useEditor.setState({ error: null })}>Dismiss</button></div>}
-    <div className={'editor-top' + (largePreview ? ' large-preview-layout' : '')} style={{ height: previewHeight ?? undefined, '--library-width': `${libraryWidth}px`, '--inspector-width': `${inspectorWidth}px` } as React.CSSProperties}><section className="editor-library"><div className="panel-heading"><h2>Media</h2><Film size={15}/></div><button className="speech-library-button" onClick={() => setSpeechOpen(true)}>Text to speech</button><div className="search"><Search size={13}/><input placeholder="Search media" aria-label="Search timeline media" value={search} onChange={event => setSearch(event.target.value)}/></div><p className="subtle">Drag media or text into a track, or between tracks to create one.</p><button className="library-text-tile" draggable onDragStart={event => { event.dataTransfer.setData('application/opencut-text', 'text'); useEditor.setState({ dragItem: { kind: 'text' } }); }} onDragEnd={() => useEditor.setState({ dragItem: null })} onDoubleClick={() => state.addText()}><span>T</span><strong>Text</strong><small>Drag to timeline</small></button><div className="media-grid">{source.views.filter(view => fileName(view.asset.path).toLowerCase().includes(search.toLowerCase())).map(view => <button className="editor-asset media-card" key={view.asset.id} disabled={view.asset.status !== 'ready'} draggable={view.asset.status === 'ready'} onDragStart={event => { event.dataTransfer.setData('application/opencut-media', view.asset.id); useEditor.setState({ dragItem: { kind: 'media', id: view.asset.id } }); }} onDragEnd={() => useEditor.setState({ dragItem: null })} onClick={() => useEditor.setState({ sourcePreview: view.asset.id, playing: false })} onDoubleClick={() => state.addMedia(view.asset.id)}><div className="media-thumb">{view.thumbnail ? <img src={view.thumbnail} alt=""/> : <Waveform peaks={view.peaks}/>}</div><strong>{fileName(view.asset.path)}</strong><small>{view.asset.kind} <Plus size={10}/></small></button>)}</div></section><div className="panel-resizer" role="separator" aria-label="Resize media panel" aria-orientation="vertical" onPointerDown={event => resizePanel(event, 'library')}/><Preview large={largePreview} onToggleLarge={() => setLargePreview(value => !value)}/><div className="panel-resizer" role="separator" aria-label="Resize inspector panel" aria-orientation="vertical" onPointerDown={event => resizePanel(event, 'inspector')}/><Inspector/></div>
+    <div className={'editor-top' + (largePreview ? ' large-preview-layout' : '')} style={{ height: previewHeight ?? undefined, '--library-width': `${libraryWidth}px`, '--inspector-width': `${inspectorWidth}px` } as React.CSSProperties}><EditorMediaPanel onSpeech={() => setSpeechOpen(true)}/><div className="panel-resizer" role="separator" aria-label="Resize media panel" aria-orientation="vertical" onPointerDown={event => resizePanel(event, 'library')}/><Preview large={largePreview} onToggleLarge={() => setLargePreview(value => !value)}/><div className="panel-resizer" role="separator" aria-label="Resize inspector panel" aria-orientation="vertical" onPointerDown={event => resizePanel(event, 'inspector')}/><Inspector/></div>
     <div className="timeline-resizer" role="separator" aria-label="Resize timeline panel" aria-orientation="horizontal" tabIndex={0} title="Drag up to expand timeline. Double-click to reset."
       onPointerDown={event => {
         if (event.button !== 0) return;
