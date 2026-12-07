@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { FileVideo2, Image, Music2, Plus, Search, Trash2, UploadCloud } from 'lucide-react';
 import { useProjects } from '../state/projects';
 
-export const fileName = (path: string) => path.split(/[\\/]/).pop() ?? path;
+import { fileName, useSortedMedia } from './mediaSort';
+export { fileName };
 const formatTime = (us: number) => `${Math.floor(us / 60_000_000).toString().padStart(2, '0')}:${Math.floor(us / 1_000_000 % 60).toString().padStart(2, '0')}`;
 export function Waveform({ peaks }: { peaks: number[] }): JSX.Element {
   const bins = Array.from({ length: 160 }, (_, i) => Math.max(.025, ...peaks.slice(Math.floor(i * peaks.length / 160), Math.max(Math.floor(i * peaks.length / 160) + 1, Math.floor((i + 1) * peaks.length / 160)))));
@@ -23,7 +24,7 @@ export function MediaBrowser(): JSX.Element {
   useEffect(() => { setSelection([]); anchor.current = null; }, [store.project?.id]);
   useEffect(() => { setSelection(ids => ids.filter(id => store.views.some(view => view.asset.id === id))); }, [store.views]);
   const selected = store.views.find(view => view.asset.id === store.selected);
-  const views = store.views.filter(view => fileName(view.asset.path).toLowerCase().includes(search.toLowerCase()));
+  const { views, control } = useSortedMedia(store.views, search);
   const relink = async () => {
     if (!store.project || !selected) return;
     setRelinking(true); setError('');
@@ -55,6 +56,7 @@ export function MediaBrowser(): JSX.Element {
     <section className="media-panel"><div className="panel-heading"><h2>Media library</h2><button className="icon-button" title="Import media" aria-label="Import media" disabled={busy} onClick={() => void store.import()}><Plus size={18}/></button></div>
       <div className="search"><Search size={14}/><input aria-label="Search media" placeholder="Search your media" value={search} onChange={event => setSearch(event.target.value)}/></div>
       <button className="import-button" disabled={busy} onClick={() => void store.import()}><UploadCloud size={17}/>{store.busy ? 'Preparing media…' : 'Import media'}</button>
+      {control}
       <div className="library-count">{views.length} ITEMS <span>Video · Audio · Images</span></div>
       <div className="library-actions">
         <button className="secondary" disabled={busy || !views.length} onClick={() => setSelection(views.map(view => view.asset.id))}>Select visible</button>
