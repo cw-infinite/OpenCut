@@ -52,6 +52,6 @@ export function Projects({ onTools }: { onTools(): void }): JSX.Element {
         await window.opencut.projects.rename(store.project.id, name); await store.setProject(await window.opencut.projects.tags(store.project.id, tags));
       } else { const created = await window.opencut.projects.create(name, settings); await store.setProject(await window.opencut.projects.tags(created.id, tags)); }
     }}/>}
-    <footer className="workspace-footer"><span><span className="local-dot"/> Local workspace</span><span>OpenCut 0.10.7 · Offline editing & batch export</span></footer>
+    {!(editing && store.project && !managingTags) && <footer className="workspace-footer"><span><span className="local-dot"/> Local workspace</span><span>OpenCut 0.10.7 · Offline editing & batch export</span></footer>}
   </div>;
 }
